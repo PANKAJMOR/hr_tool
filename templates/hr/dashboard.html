@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}HR Dashboard - Employee Nomination System{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <a href="{{ url_for('hr.dashboard') }}" class="navbar-brand">Employee Nomination System</a>
+    <div class="navbar-menu">
+        <span class="user-info">{{ session.user.username }}</span>
+        <a href="{{ url_for('hr.logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="container-wide">
+    <h1 class="title">HR Dashboard</h1>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <!-- Search and Filter -->
+    <div class="card">
+        <div style="display: flex; gap: 15px; align-items: end;">
+            <div class="field" style="flex: 1; margin: 0;">
+                <label for="search">Search Employee</label>
+                <input type="text" id="search" placeholder="Search by name, email, or code..." onkeyup="filterTable()">
+            </div>
+            
+            <div class="field" style="margin: 0;">
+                <label for="status-filter">Filter Status</label>
+                <select id="status-filter" onchange="filterTable()">
+                    <option value="all">All</option>
+                    <option value="submitted">Submitted</option>
+                    <option value="pending">Pending</option>
+                    <option value="edit-allowed">Edit Allowed</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Employee List Table -->
+    <div class="card" style="padding: 0; overflow-x: auto;">
+        <table id="employeeTable">
+            <thead>
+                <tr>
+                    <th>Employee Code</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Submitted Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                <tr>
+                    <td>{{ emp.employee_code or '-' }}</td>
+                    <td>{{ emp.full_name }}</td>
+                    <td>{{ emp.email }}</td>
+                    <td>{{ emp.department or '-' }}</td>
+                    <td>
+                        {% if emp.is_submitted %}
+                            <span class="badge badge-success">Submitted</span>
+                        {% else %}
+                            <span class="badge badge-warning">Pending</span>
+                        {% endif %}
+                        
+                        {% if emp.edit_allowed %}
+                            <span class="badge badge-secondary">Edit Allowed</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if emp.submitted_at %}
+                            {{ emp.submitted_at.strftime('%Y-%m-%d %H:%M') }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('hr.view_employee', employee_id=emp.id) }}" class="btn btn-sm">View</a>
+                        
+                        {% if emp.is_submitted %}
+                            {% if emp.edit_allowed %}
+                                <button onclick="toggleEdit({{ emp.id }}, false)" class="btn btn-sm btn-danger">Disable Edit</button>
+                            {% else %}
+                                <button onclick="toggleEdit({{ emp.id }}, true)" class="btn btn-sm btn-success">Enable Edit</button>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+// Filter table
+function filterTable() {
+    const searchValue = document.getElementById('search').value.toLowerCase();
+    const statusFilter = document.getElementById('status-filter').value;
+    const table = document.getElementById('employeeTable');
+    const rows = table.getElementsByTagName('tr');
+    
+    for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        const cells = row.getElementsByTagName('td');
+        const code = cells[0].textContent.toLowerCase();
+        const name = cells[1].textContent.toLowerCase();
+        const email = cells[2].textContent.toLowerCase();
+        const statusCell = cells[4];
+        
+        // Search filter
+        const matchesSearch = code.includes(searchValue) || 
+                            name.includes(searchValue) || 
+                            email.includes(searchValue);
+        
+        // Status filter
+        let matchesStatus = true;
+        if (statusFilter !== 'all') {
+            const statusText = statusCell.textContent.toLowerCase();
+            if (statusFilter === 'submitted') {
+                matchesStatus = statusText.includes('submitted') && !statusText.includes('pending');
+            } else if (statusFilter === 'pending') {
+                matchesStatus = statusText.includes('pending');
+            } else if (statusFilter === 'edit-allowed') {
+                matchesStatus = statusText.includes('edit allowed');
+            }
+        }
+        
+        row.style.display = (matchesSearch && matchesStatus) ? '' : 'none';
+    }
+}
+
+// Toggle edit access
+function toggleEdit(employeeId, enable) {
+    if (!confirm(`Are you sure you want to ${enable ? 'enable' : 'disable'} edit access?`)) {
+        return;
+    }
+    
+    fetch(`/hr/toggle-edit/${employeeId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ enable: enable })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('Error updating edit access');
+        console.error(error);
+    });
+}
+</script>
+{% endblock %}

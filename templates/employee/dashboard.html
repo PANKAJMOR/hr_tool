@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard - Employee Nomination System{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <a href="{{ url_for('employee.dashboard') }}" class="navbar-brand">Employee Nomination System</a>
+    <div class="navbar-menu">
+        <span class="user-info">{{ user.full_name }}</span>
+        <a href="{{ url_for('employee.logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="container-wide">
+    <h1 class="title">Welcome, {{ user.full_name }}</h1>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <!-- Submission Status Card -->
+    <div class="card">
+        <h2 style="color: #4a90e2; margin-bottom: 20px;">Nomination Status</h2>
+        
+        {% if not submission or not submission.is_submitted %}
+            <!-- Not Submitted Yet -->
+            <div class="alert alert-warning">
+                <strong>Action Required:</strong> You haven't submitted your nomination forms yet.
+            </div>
+            
+            <p style="margin: 20px 0;">Please complete the following nomination sections:</p>
+            
+            <ul style="margin: 15px 0 25px 25px; line-height: 2;">
+                <li>Gratuity Nomination</li>
+                <li>Provident Fund (PF) Nomination</li>
+                <li>Group Insurance Nomination</li>
+                <li>Full & Final Settlement Nomination</li>
+            </ul>
+            
+            <a href="{{ url_for('employee.nomination_form') }}" class="btn">
+                Start Nomination Form
+            </a>
+            
+        {% elif submission.edit_allowed %}
+            <!-- Submitted but Edit Allowed -->
+            <div class="alert alert-info">
+                <strong>Edit Access Granted:</strong> Your HR has allowed you to edit your nomination details.
+            </div>
+            
+            <p style="margin: 20px 0;">
+                You can now update your nomination information. Click below to edit your forms.
+            </p>
+            
+            <div style="display: flex; gap: 15px; margin-top: 20px;">
+                <a href="{{ url_for('employee.nomination_form') }}" class="btn">
+                    Edit Nominations
+                </a>
+                
+                <a href="{{ url_for('employee.view_nominations') }}" class="btn btn-secondary">
+                    View Current Details
+                </a>
+            </div>
+            
+        {% else %}
+            <!-- Submitted and Locked -->
+            <div class="alert alert-success">
+                <strong>✓ Submitted Successfully</strong> on {{ submission.submitted_at.strftime('%B %d, %Y at %I:%M %p') }}
+            </div>
+            
+            <p style="margin: 20px 0;">
+                Your nomination forms have been submitted. If you need to make any changes, please contact HR to request edit access.
+            </p>
+            
+            <a href="{{ url_for('employee.view_nominations') }}" class="btn btn-secondary">
+                View My Nominations
+            </a>
+            
+        {% endif %}
+    </div>
+    
+    <!-- Quick Info -->
+    <div class="card">
+        <h3 style="color: #4a90e2; margin-bottom: 15px;">Important Information</h3>
+        
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 6px; border-left: 4px solid #4a90e2;">
+            <ul style="margin: 0; padding-left: 20px; line-height: 1.8;">
+                <li>Each section supports up to <strong>4 nominees</strong></li>
+                <li>Total share percentage must equal <strong>100%</strong> for each section</li>
+                <li>For nominees under 18 years, <strong>guardian details</strong> are required</li>
+                <li>You can copy nominee details from one section to another</li>
+                <li>A PDF summary will be sent to your email after submission</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

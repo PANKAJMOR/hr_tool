@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}My Nominations - Employee Nomination System{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <a href="{{ url_for('employee.dashboard') }}" class="navbar-brand">Employee Nomination System</a>
+    <div class="navbar-menu">
+        <span class="user-info">{{ user.full_name }}</span>
+        <a href="{{ url_for('employee.logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="container-wide">
+    <h1 class="title">My Nominations</h1>
+
+    {% if submission %}
+    <p class="subtitle">Submitted on {{ submission.submitted_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+    {% endif %}
+
+    <div style="text-align: right; margin-bottom: 20px;">
+        <a href="{{ url_for('employee.dashboard') }}" class="btn btn-secondary btn-sm">← Back to Dashboard</a>
+    </div>
+
+    {% set section_labels = {
+        'gratuity': 'Gratuity Nomination',
+        'pf': 'PF Nomination',
+        'insurance': 'Group Insurance Nomination',
+        'settlement': 'Full & Final Settlement Nomination'
+    } %}
+
+    {% for section in sections %}
+    <div class="card" style="margin-bottom: 25px;">
+        <h2 style="color: #4a90e2; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e9ecef;">
+            {{ section_labels[section] }}
+        </h2>
+
+        {% if nominations[section] %}
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Relationship</th>
+                        <th>Date of Birth</th>
+                        <th>Share %</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th>Guardian</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for nominee in nominations[section] %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ nominee.nominee_name }}</strong></td>
+                        <td>{{ nominee.relationship }}</td>
+                        <td>{{ nominee.date_of_birth.strftime('%d %b %Y') if nominee.date_of_birth else '-' }}</td>
+                        <td>
+                            <span class="badge badge-success">{{ nominee.percentage_share }}%</span>
+                        </td>
+                        <td>{{ nominee.email }}</td>
+                        <td>{{ nominee.contact_number }}</td>
+                        <td>
+                            {% if nominee.guardian_required %}
+                                <span class="badge badge-warning">Required</span>
+                                <div style="font-size: 12px; color: #6c757d; margin-top: 4px;">
+                                    {{ nominee.guardian_name }}<br>
+                                    ({{ nominee.guardian_relationship }})
+                                </div>
+                            {% else %}
+                                <span style="color: #6c757d; font-size: 13px;">N/A</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="background: #f8f9fa; font-weight: 700;">
+                        <td colspan="4" style="text-align: right; padding-right: 15px;">Total:</td>
+                        <td>
+                            {% set total = namespace(val=0) %}
+                            {% for n in nominations[section] %}
+                                {% set total.val = total.val + n.percentage_share %}
+                            {% endfor %}
+                            <span class="{{ 'badge badge-success' if total.val == 100 else 'badge badge-danger' }}">
+                                {{ total.val }}%
+                            </span>
+                        </td>
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+            <div class="alert alert-warning">No nominees added for this section.</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

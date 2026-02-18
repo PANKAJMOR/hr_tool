@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Employee Nomination System{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <a href="{{ url_for('admin.dashboard') }}" class="navbar-brand">Employee Nomination System</a>
+    <div class="navbar-menu">
+        <span class="user-info">Admin</span>
+        <a href="{{ url_for('admin.logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="container-wide">
+    <h1 class="title">Admin Dashboard</h1>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.total_employees or 0 }}</div>
+            <div class="stat-label">Total Employees</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.total_hr or 0 }}</div>
+            <div class="stat-label">HR Users</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.submitted_forms or 0 }}</div>
+            <div class="stat-label">Submitted Forms</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.pending_forms or 0 }}</div>
+            <div class="stat-label">Pending Forms</div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="card">
+        <h2 style="color: #4a90e2; margin-bottom: 20px;">Quick Actions</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+            <a href="{{ url_for('admin.manage_hr') }}" class="btn" style="text-decoration: none; text-align: center;">
+                Manage HR Users
+            </a>
+            
+            <a href="{{ url_for('admin.upload_employees') }}" class="btn btn-success" style="text-decoration: none; text-align: center;">
+                Upload Employee List
+            </a>
+            
+            <a href="{{ url_for('admin.view_logs') }}" class="btn btn-secondary" style="text-decoration: none; text-align: center;">
+                View System Logs
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

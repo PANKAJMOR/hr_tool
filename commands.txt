@@ -1,0 +1,34 @@
+path to the postgresql - cd C:\Program Files\PostgreSQL\16\bin
+connect to databae in postgresql - psql -U nomination_admin -d nomination_system
+View all tables in database - \dt
+to exit database connection - \q
+
+
+SQL Queries to view database tables -
+
+SELECT * FROM admin;
+SELECT * FROM employee_submissions;
+SELECT * FROM employees;
+SELECT * FROM hr_users;
+SELECT * FROM nominations;
+SELECT * FROM otp_verification;
+SELECT * FROM system_logs
+
+
+Admin credentials
+username - admin
+password - admin123
+
+
+Demo HR credentials
+Username - hr_test
+Password - hr123
+
+INSERT INTO hr_users (username, email, password_hash, is_active)
+VALUES ('hr_test', 'hr@company.com', 'scrypt:32768:8:1$hfreXN7CeM4jtQRW$b499a98923c17dee99d910c3546aaf788e1df75fbf480c3866c7d4a62ed0451c3ae69f8c193df3d2a4ff341f3d8d4482acb0a5e94e369d67897d7c60df794144', TRUE);
+
+Employee credentials
+mail - finance6737@gmail.com
+INSERT INTO employees (email, full_name, employee_code, department)
+VALUES ('finance6737@gmail.com', 'Test Employee', 'EMP001', 'IT');
+

@@ -1,0 +1,28 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+
+# Flask session files
+flask_session/
+instance/
+
+
+
+# VS Code
+.vscode/
+
+# Byte-compiled / compiled / built files
+*.egg-info/
+dist/
+build/
+
+# Logs
+*.log
+
+# Environment variables
+
